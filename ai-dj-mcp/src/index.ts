@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+} from '@modelcontextprotocol/sdk/types.js';
+import { createApolloClient } from './client.js';
+import { analyzeUserMusicTaste } from './tools/analyzeUserMusicTaste.js';
+import { discoverTracksByGenre } from './tools/discoverTracksByGenre.js';
+import { getUserPlaylistsWithPreview } from './tools/getUserPlaylistsWithPreview.js';
+import { createPlaylistFromTracks } from './tools/createPlaylistFromTracks.js';
+
+// Get Spotify access token from environment
+const SPOTIFY_ACCESS_TOKEN = process.env.SPOTIFY_ACCESS_TOKEN;
+const GRAPHQL_ENDPOINT = process.env.GRAPHQL_ENDPOINT || 'http://127.0.0.1:4000';
+
+if (!SPOTIFY_ACCESS_TOKEN) {
+  console.error('Error: SPOTIFY_ACCESS_TOKEN environment variable is required');
+  process.exit(1);
+}
+
+const apolloClient = createApolloClient(SPOTIFY_ACCESS_TOKEN, GRAPHQL_ENDPOINT);
+
+const server = new Server(
+  {
+    name: 'ai-dj-mcp-server',
+    version: '1.0.0',
+  },
+  {
+    capabilities: {
+      tools: {},
+    },
+  }
+);
+
+// Register tool handlers
+server.setRequestHandler(ListToolsRequestSchema, async () => {
+  return {
+    tools: [
+      {
+        name: 'analyze_user_music_taste',
+        description: 'Analyze user\'s music preferences by fetching top tracks and artists with genres in a SINGLE GraphQL request. This consolidates what would be 20+ REST API calls into one, showcasing GraphQL\'s power to reduce latency and token usage for AI agents.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            limit: {
+              type: 'number',
+              description: 'Number of tracks and artists to fetch (default: 20)',
+              default: 20,
+            },
+            time_range: {
+              type: 'string',
+              enum: ['SHORT_TERM', 'MEDIUM_TERM', 'LONG_TERM'],
+              description: 'Time range for top items (default: MEDIUM_TERM)',
+              default: 'MEDIUM_TERM',
+            },
+          },
+        },
+      },
+      {
+        name: 'discover_tracks_by_genre',
+        description: 'Search for tracks in a specific genre and get FULL metadata (artists, albums, genres, images) in a SINGLE GraphQL request. This replaces 50+ REST API calls with one optimized query.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            genre: {
+              type: 'string',
+              description: 'Genre to search for (e.g., "indie", "rock", "jazz")',
+            },
+            limit: {
+              type: 'number',
+              description: 'Number of tracks to discover (default: 50)',
+              default: 50,
+            },
+          },
+          required: ['genre'],
+        },
+      },
+      {
+        name: 'get_user_playlists_with_preview',
+        description: 'Get user\'s playlists with track previews in a SINGLE GraphQL request. Instead of fetching playlists then making separate calls for each playlist\'s tracks, this gets everything at once.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            limit: {
+              type: 'number',
+              description: 'Number of playlists to return (default: 50)',
+              default: 50,
+            },
+          },
+        },
+      },
+      {
+        name: 'create_playlist_from_tracks',
+        description: 'Add tracks to a playlist and get the updated playlist info back in a SINGLE mutation. Efficient workflow for AI agents.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            playlist_id: {
+              type: 'string',
+              description: 'Spotify playlist ID',
+            },
+            track_uris: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Array of Spotify track URIs (format: "spotify:track:ID")',
+            },
+          },
+          required: ['playlist_id', 'track_uris'],
+        },
+      },
+    ],
+  };
+});
+
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  try {
+    switch (request.params.name) {
+      case 'analyze_user_music_taste': {
+        const { limit = 20, time_range = 'MEDIUM_TERM' } = request.params.arguments as any;
+        const result = await analyzeUserMusicTaste(apolloClient, limit, time_range);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'discover_tracks_by_genre': {
+        const { genre, limit = 50 } = request.params.arguments as any;
+        const result = await discoverTracksByGenre(apolloClient, genre, limit);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'get_user_playlists_with_preview': {
+        const { limit = 50 } = request.params.arguments as any;
+        const result = await getUserPlaylistsWithPreview(apolloClient, limit);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'create_playlist_from_tracks': {
+        const { playlist_id, track_uris } = request.params.arguments as any;
+        const result = await createPlaylistFromTracks(apolloClient, playlist_id, track_uris);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      default:
+        throw new Error(`Unknown tool: ${request.params.name}`);
+    }
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({ error: errorMessage }, null, 2),
+        },
+      ],
+      isError: true,
+    };
+  }
+});
+
+async function main() {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+  console.error('AI DJ MCP Server running on stdio');
+  console.error(`Connected to GraphQL endpoint: ${GRAPHQL_ENDPOINT}`);
+}
+
+main().catch((error) => {
+  console.error('Fatal error:', error);
+  process.exit(1);
+});

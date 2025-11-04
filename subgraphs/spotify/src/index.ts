@@ -63,9 +63,9 @@ export const contextFunction = async ({ req }) => {
   });
 
   checkRouterSecret(req.headers['router-authorization'] as string);
-  const token = req.get('authorization');
+  const authHeader = req.get('authorization');
 
-  if (!token) {
+  if (!authHeader) {
     const userIdForMocks = req.get('x-graphos-id') ?? 'shared';
 
     return {
@@ -75,6 +75,9 @@ export const contextFunction = async ({ req }) => {
       },
     };
   }
+
+  // Strip 'Bearer ' prefix if present since SpotifyClient will add it
+  const token = authHeader.replace(/^Bearer\s+/i, '');
 
   return {
     defaultCountryCode,

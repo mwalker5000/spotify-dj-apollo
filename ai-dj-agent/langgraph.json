@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "ai_dj_agent": "./graph.py:dj_agent_graph"
+  },
+  "env": ".env"
+}

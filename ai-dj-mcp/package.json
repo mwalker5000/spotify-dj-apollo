@@ -1,0 +1,43 @@
+{
+  "name": "ai-dj-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for AI DJ - exposes Spotify GraphQL API as MCP tools",
+  "type": "module",
+  "main": "build/index.js",
+  "bin": {
+    "ai-dj-mcp": "build/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "dev": "tsx src/index.ts",
+    "start": "node build/index.js",
+    "generate:pq": "npx @apollo/generate-persisted-query-manifest --config persisted-query-manifest.config.json"
+  },
+  "keywords": [
+    "mcp",
+    "spotify",
+    "graphql",
+    "ai",
+    "dj",
+    "langgraph"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@apollo/client": "^3.11.0",
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "@types/express": "^5.0.5",
+    "cross-fetch": "^4.0.0",
+    "express": "^5.1.0",
+    "graphql": "^16.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "documents": [
+    "src/graphql/*.ts"
+  ],
+  "schema": "http://127.0.0.1:4000",
+  "output": "persisted-query-manifest.json"
+}

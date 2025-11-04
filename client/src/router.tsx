@@ -30,6 +30,7 @@ import * as SearchEmptyRoute from './routes/search/empty';
 import * as TrackRoute from './routes/tracks/track';
 import * as LoginRoute from './routes/login';
 import * as OAuthRoute from './routes/oauth/finalize';
+import * as AiDjRoute from './routes/ai-dj';
 
 import RootErrorBoundary from './components/RootErrorBoundary';
 import { isLoggedInVar } from './vars';
@@ -84,6 +85,10 @@ const routes = createRoutesFromElements(
               <QueueRoute.RouteComponent />
             </Suspense>
           }
+        />
+        <Route
+          path="/ai-dj"
+          element={<AiDjRoute.RouteComponent />}
         />
         <Route
           path="albums/:albumId"

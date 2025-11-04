@@ -1,0 +1,30 @@
+{
+  "format": "apollo-persisted-query-manifest",
+  "version": 1,
+  "operations": [
+    {
+      "id": "bb8b476b20b445fdf27a547c01f6c688641b34b1068046d11ef5c335361eebf0",
+      "name": "AddTracksToPlaylist",
+      "type": "mutation",
+      "body": "mutation AddTracksToPlaylist($playlistId: ID!, $uris: [String!]!) {\n  addItemsToPlaylist(input: {playlistId: $playlistId, uris: $uris}) {\n    playlist {\n      id\n      name\n      tracks(limit: 10) {\n        edges {\n          node {\n            ... on Track {\n              name\n              artists {\n                name\n                __typename\n              }\n              __typename\n            }\n            __typename\n          }\n          __typename\n        }\n        pageInfo {\n          total\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+    },
+    {
+      "id": "4d7c6451ebe9b84dea118f839e167bc8ac40be94fcb165ddaafec1a49b196191",
+      "name": "AnalyzeUserTaste",
+      "type": "query",
+      "body": "query AnalyzeUserTaste($limit: Int!, $timeRange: TimeRange!) {\n  me {\n    topTracks(limit: $limit, timeRange: $timeRange) {\n      edges {\n        node {\n          id\n          name\n          uri\n          popularity\n          artists {\n            id\n            name\n            genres\n            __typename\n          }\n          album {\n            name\n            releaseDate {\n              date\n              __typename\n            }\n            __typename\n          }\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    topArtists(limit: $limit, timeRange: $timeRange) {\n      edges {\n        node {\n          id\n          name\n          genres\n          popularity\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+    },
+    {
+      "id": "092c30f82398cfee9382f602f8ba413f3580f17ab07933a78b0bbce49d29ddb7",
+      "name": "DiscoverTracks",
+      "type": "query",
+      "body": "query DiscoverTracks($genreQuery: String!, $limit: Int!) {\n  search(q: $genreQuery, type: [TRACK], limit: $limit) {\n    tracks {\n      edges {\n        node {\n          id\n          name\n          uri\n          popularity\n          artists {\n            id\n            name\n            genres\n            __typename\n          }\n          album {\n            name\n            releaseDate {\n              date\n              __typename\n            }\n            images {\n              url\n              __typename\n            }\n            __typename\n          }\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+    },
+    {
+      "id": "57af10a2ecb4d85fbedb233d8cff5a22c6ba8c15170ce1c0992080e6a9d0c755",
+      "name": "GetPlaylistsWithPreview",
+      "type": "query",
+      "body": "query GetPlaylistsWithPreview($limit: Int!) {\n  me {\n    playlists(limit: $limit) {\n      edges {\n        node {\n          id\n          name\n          description\n          tracks(limit: 3) {\n            edges {\n              node {\n                ... on Track {\n                  id\n                  name\n                  artists {\n                    name\n                    __typename\n                  }\n                  __typename\n                }\n                __typename\n              }\n              __typename\n            }\n            pageInfo {\n              total\n              __typename\n            }\n            __typename\n          }\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+    }
+  ]
+}

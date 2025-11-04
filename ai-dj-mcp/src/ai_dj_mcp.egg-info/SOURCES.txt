@@ -1,0 +1,7 @@
+README.md
+setup.py
+src/ai_dj_mcp.egg-info/PKG-INFO
+src/ai_dj_mcp.egg-info/SOURCES.txt
+src/ai_dj_mcp.egg-info/dependency_links.txt
+src/ai_dj_mcp.egg-info/requires.txt
+src/ai_dj_mcp.egg-info/top_level.txt

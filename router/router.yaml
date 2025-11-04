@@ -1,7 +1,5 @@
 cors:
   allow_any_origin: true
-  origins:
-    - https://studio.apollographql.com
 headers:
   subgraphs:
     spotify:
@@ -10,6 +8,9 @@ headers:
             matching: 'authorization'
         - propagate:
             matching: 'x-graphos-id'
+        - insert:
+            name: 'router-authorization'
+            value: '${env.ROUTER_SECRET:-}'
     playback:
       request:
         - propagate:
@@ -29,54 +30,47 @@ homepage:
   enabled: false
 include_subgraph_errors:
   all: true
-limits:
-  max_depth: 20 # Must be 15 or larger to support standard introspection query
-  max_height: 200
-  max_aliases: 30
-  max_root_fields: 20
+#####################
+# Disabled enterprise features for local development without license
+#####################
+# limits:
+#   max_depth: 20
+#   max_height: 200
+#   max_aliases: 30
+#   max_root_fields: 20
 
 #####################
 # Automatic persisted queries must be disabled to use persised queries with safelisting
 #####################
 apq:
   enabled: false
-  router:
-    cache:
-      in_memory:
-        limit: 512 # This is the default value
-persisted_queries:
-  enabled: true
-  safelist:
-    enabled: ${env.ENABLE_SAFELIST:-true}
-    require_id: false
+#   router:
+#     cache:
+#       in_memory:
+#         limit: 512
+# persisted_queries:
+#   enabled: false
+#   safelist:
+#     enabled: false
+#     require_id: false
 #####################
-# You must have an enterprise account or enterprise trial to run the Apollo Router locally.
+# Subscriptions disabled - requires enterprise license
 #####################
-# # Uncomment 'passthrough' to try Websockets at the /ws route using graphql-ws
 # subscription:
 #   enabled: true
 #   mode:
-#     passthrough:
-#       all:
-#         path: /ws
-
-# # Uncomment 'preview_callback' to try HTTP callback protocal at the /graphql
-# # https://www.apollographql.com/docs/router/executing-operations/subscription-callback-protocol
-subscription:
-  enabled: true
-  mode:
-    callback:
-      public_url: ${env.CALLBACK_URL} # https://spotify-showcase-production-d157.up.railway.app/callback # The router's public URL
-      listen: 0.0.0.0:${env.PORT:-4000} # The IP address and port the router will listen on for subscription callbacks
-      path: /callback # The path of the router's callback endpoint
-      subgraphs: # The list of subgraphs that use the HTTP callback protocol
-        - playback
+#     callback:
+#       public_url: ${env.CALLBACK_URL}
+#       listen: 0.0.0.0:${env.PORT:-4000}
+#       path: /callback
+#       subgraphs:
+#         - playback
 #####################
 # Add rhai scripts and query planning for additional logging
 #####################
-rhai:
-  scripts: ./rhai
-  main: main.rhai
+# rhai:
+#   scripts: ./rhai
+#   main: main.rhai
 # plugins:
 #   experimental.expose_query_plan: true
 
@@ -88,6 +82,6 @@ rhai:
 #   playback: http://playback:4002/graphql
 #   spotify: http://spotify:4001
 # Running subgraphs locally
-# override_subgraph_url:
-#   playback: http://127.0.0.1:4002/graphql
-#   spotify: http://127.0.0.1:4001
+override_subgraph_url:
+  playback: http://127.0.0.1:4002
+  spotify: http://127.0.0.1:4001

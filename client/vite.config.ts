@@ -11,6 +11,7 @@ export default defineConfig(async (env) => {
       __DEV__: JSON.stringify(env.mode === 'development'),
     },
     server: {
+      host: '127.0.0.1',
       open: true,
       port: process.env.PORT ?? 3000,
     },

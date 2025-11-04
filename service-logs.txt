@@ -1,0 +1,43 @@
+
+> spotify-showcase@1.0.0 start:all
+> concurrently "npm:dev -w playback-subgraph" "npm:dev -w spotify-subgraph" "npm:start:router"
+
+[start:router] 
+[start:router] > spotify-showcase@1.0.0 start:router
+[start:router] > ./router/router --supergraph=./router/supergraph.graphql --config=./router/router.yaml
+[start:router] 
+[dev] 
+[dev] > playback-subgraph@0.0.0 dev
+[dev] > nodemon --watch "src/**" --ext "ts,json,graphql" --exec 'ts-node' src/index.ts
+[dev] 
+[dev] 
+[dev] > spotify-subgraph@0.0.0 dev
+[dev] > nodemon --watch "src/**" --ext "ts,json,graphql" --exec 'ts-node' src/index.ts
+[dev] 
+[start:router] {"timestamp":"2025-10-31T00:52:45.528973000Z","level":"INFO","message":"Apollo Router v2.8.0 // (c) Apollo Graph, Inc. // Licensed as ELv2 (https://go.apollo.dev/elv2)","target":"apollo_router::executable","resource":{}}
+[start:router] {"timestamp":"2025-10-31T00:52:45.529007000Z","level":"INFO","message":"Anonymous usage data is gathered to inform Apollo product development.  See https://go.apollo.dev/o/privacy for details.","target":"apollo_router::executable","resource":{}}
+[start:router] {"timestamp":"2025-10-31T00:52:45.551469000Z","level":"INFO","message":"state machine transitioned","event":"UpdateSchema(<redacted>)","state":"Startup","previous_state":"Startup","target":"apollo_router::state_machine","resource":{}}
+[start:router] {"timestamp":"2025-10-31T00:52:45.552083000Z","level":"INFO","message":"state machine transitioned","event":"UpdateLicense(Unlicensed)","state":"Startup","previous_state":"Startup","target":"apollo_router::state_machine","resource":{}}
+[start:router] {"timestamp":"2025-10-31T00:52:45.557479000Z","level":"INFO","trace_id":"c89154830530c6d61bf64a0ffddf1793","span_id":"3a3d3653c77ac673","message":"Health check exposed at http://127.0.0.1:8088/health","target":"apollo_router::plugins::healthcheck","spans":[{"name":"starting"},{"name":"plugins"},{"name":"plugin: apollo.health_check"}],"resource":{}}
+[dev] [33m[nodemon] 2.0.22[39m
+[dev] [33m[nodemon] to restart at any time, enter `rs`[39m
+[dev] [33m[nodemon] watching path(s): src/**[39m
+[dev] [33m[nodemon] watching extensions: ts,json,graphql[39m
+[dev] [32m[nodemon] starting `ts-node src/index.ts`[39m
+[dev] [33m[nodemon] 2.0.22[39m
+[dev] [33m[nodemon] to restart at any time, enter `rs`[39m
+[dev] [33m[nodemon] watching path(s): src/**[39m
+[dev] [33m[nodemon] watching extensions: ts,json,graphql[39m
+[dev] [32m[nodemon] starting `ts-node src/index.ts`[39m
+[start:router] {"timestamp":"2025-10-31T00:52:45.970939000Z","level":"INFO","message":"GraphQL endpoint exposed at http://0.0.0.0:4000/ 🚀","target":"apollo_router::axum_factory::axum_http_server_factory","resource":{"process.executable.name":"router","service.name":"unknown_service:router","service.version":"2.8.0"}}
+[start:router] {"timestamp":"2025-10-31T00:52:45.971418000Z","level":"INFO","message":"state machine transitioned","event":"UpdateConfiguration(<redacted>)","state":"Running","previous_state":"Startup","target":"apollo_router::state_machine","resource":{"process.executable.name":"router","service.name":"unknown_service:router","service.version":"2.8.0"}}
+[start:router] {"timestamp":"2025-10-31T00:52:45.971439000Z","level":"INFO","message":"state machine transitioned","event":"NoMoreSchema","state":"Running","previous_state":"Running","target":"apollo_router::state_machine","resource":{"process.executable.name":"router","service.name":"unknown_service:router","service.version":"2.8.0"}}
+[start:router] {"timestamp":"2025-10-31T00:52:45.971448000Z","level":"INFO","message":"state machine transitioned","event":"NoMoreLicense","state":"Running","previous_state":"Running","target":"apollo_router::state_machine","resource":{"process.executable.name":"router","service.name":"unknown_service:router","service.version":"2.8.0"}}
+[start:router] {"timestamp":"2025-10-31T00:52:45.971452000Z","level":"INFO","message":"state machine transitioned","event":"NoMoreConfiguration","state":"Running","previous_state":"Running","target":"apollo_router::state_machine","resource":{"process.executable.name":"router","service.name":"unknown_service:router","service.version":"2.8.0"}}
+[dev] Enabling inline tracing for this subgraph. To disable, use ApolloServerPluginInlineTraceDisabled.
+[dev] Enabling inline tracing for this subgraph. To disable, use ApolloServerPluginInlineTraceDisabled.
+[dev] 🚀 Subscription endpoint ready at ws://localhost:4002
+[dev] [2025-10-31T00:52:48.738Z] [32minfo[39m (spotify-subgraph): Enabling inline tracing for this subgraph. To disable, use ApolloServerPluginInlineTraceDisabled.
+[dev] 🚀 GraphQL endpoint ready at http://localhost:4001
+[start:router] {"timestamp":"2025-10-31T00:52:51.716064000Z","level":"INFO","trace_id":"ff9e922b1a8625b2161c869500196b7d","span_id":"7469e9997feef8e6","message":"compute job thread pool created","threads":8,"queue_capacity":8000,"target":"apollo_router::compute_job","spans":[{"http.route":"/","http.request.method":"POST","http.request.method":"POST","http.request.method":"POST","http.route":"/","url.path":"/","client.name":"","client.version":"","name":"router"},{"name":"parse_query"},{"job.type":"query_parsing","name":"compute_job"}],"resource":{"process.executable.name":"router","service.name":"unknown_service:router","service.version":"2.8.0"}}
+[dev] [2025-10-31T00:52:52.006Z] [32mhttp[39m (spotify-subgraph): POST / 200 272.076 ms - -
